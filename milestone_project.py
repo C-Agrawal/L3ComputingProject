@@ -137,7 +137,7 @@ def plot_model(redshifts: np.ndarray, m_effectives: np.ndarray, errs: np.ndarray
     plt.xlabel("Redshift, $z$", fontsize=LABEL_FONT_SIZE)
     #plt.title("Effective Magnitude vs. Redshift", fontsize=FONT_SIZE)
 
-    plt.savefig(file_name, bbox_inches='tight', dpi=500)
+    plt.savefig(file_name, bbox_inches='tight', dpi=1000)
     plt.show()
 
 def main()-> None:
@@ -177,7 +177,7 @@ def main()-> None:
     display_result(omega_Lambda, err_omega_Lambda, chi_squared, reduced_chi_squared, "(no units)", "Omega_Lambda")
 
     label = rf"Optimised Model: $\Omega_{{\mathrm{{\Lambda}},0}}$"
-    plot_model(redshifts, m_effectives, errs, L_lambda_peak, funct=model_function, file_name="m_against_z.png", label=label, omega_Lambda=omega_Lambda, units=r"(no units)")
+    plot_model(redshifts, m_effectives, errs, L_lambda_peak, funct=model_function, file_name="m_against_z.png", label=label, omega_Lambda=omega_Lambda)
 
 
     # sampling reduced chi-squared on omega_Lambda to find minimum (method 2)
@@ -189,18 +189,22 @@ def main()-> None:
         chi_squared_samples.append(chi_squared)
         reduced_chi_squared_samples.append(reduced_chi_squared)
 
-    plt.figure(figsize=(10, 6))
-    plt.plot(omega_Lambda_samples, reduced_chi_squared_samples, color='b')
-    plt.xlabel(rf"$\Omega_{{\mathrm{{\Lambda}},0}}$", fontsize=LABEL_FONT_SIZE)
-    plt.ylabel(rf"Reduced $\chi^2$", fontsize=LABEL_FONT_SIZE)
-    #plt.title("Reduced Chi-squared vs. Omega_Lambda")
-    plt.savefig("reduced_chi_squared_vs_omega_lambda.png", bbox_inches='tight')
-    plt.show()
+    
 
     print(rf"Minimum Reduced chi^2: {min(reduced_chi_squared_samples)} at Omega_Lambda = {omega_Lambda_samples[np.argmin(reduced_chi_squared_samples)]}")
     one_sigma_range = [omega_Lambda_samples[i] for i in range(len(chi_squared_samples)) if chi_squared_samples[i] < min(chi_squared_samples) + 1]
     print(rf"1-sigma range for Omega_Lambda: {one_sigma_range[0]} to {one_sigma_range[-1]}")
 
+    plt.figure(figsize=(10, 6))
+    plt.plot(omega_Lambda_samples, reduced_chi_squared_samples, color='b', linewidth=2)
+    plt.xlabel(rf"$\Omega_{{\mathrm{{\Lambda}},0}}$", fontsize=LABEL_FONT_SIZE)
+    plt.ylabel(rf"Reduced $\chi^2$", fontsize=LABEL_FONT_SIZE)
+    plt.axvspan(xmin = one_sigma_range[0], xmax = one_sigma_range[-1], alpha=0.3, color='gray', label=r"$\Delta\chi^2 \leq 1$")
+    plt.axvline(x=omega_Lambda_samples[np.argmin(reduced_chi_squared_samples)], color='r', linestyle='--', label=r"$\chi^2_\nu$ minimum", linewidth=2)
+    plt.legend(loc="best", fontsize=LEGEND_FONT_SIZE)
+    #plt.title("Reduced Chi-squared vs. Omega_Lambda")
+    plt.savefig("reduced_chi_squared_vs_omega_lambda.png", bbox_inches='tight', dpi=1000)
+    plt.show()
     
     result = f"{omega_Lambda:.2f}"
     plt.figure(figsize=(10, 6))
@@ -222,10 +226,19 @@ def main()-> None:
                      color='red', alpha=0.3, label=r"$\Delta\chi^2 < 1$",
                      linewidth=0)
     plt.legend(loc="best", fontsize=LEGEND_FONT_SIZE)
-    plt.savefig("m_against_z_alpha.png", bbox_inches='tight', dpi=500)
+    plt.savefig("m_against_z_alpha.png", bbox_inches='tight', dpi=1000)
     plt.show()
     
-
+    plt.figure(figsize=(10, 6))
+    plt.errorbar(redshifts, m_effectives, yerr=errs, fmt='x', color='black', capsize=2, markeredgewidth=1)
+    plt.plot(smooth_x, model_function(smooth_x, L_lambda_peak, omega_Lambda), color='b', label = label + f" = {result}", linewidth=2)  # main result
+    plt.plot(smooth_x, model_function(smooth_x, L_lambda_peak), color='g', label="Small z approximation", linewidth=2, linestyle='--')  # small z approximation
+    plt.plot(smooth_x, model_function(smooth_x, L_lambda_peak, omega_Lambda=0), color='r', label=r"$\Omega_{\Lambda,0} = 0$", linewidth=2, linestyle='--')  # Omega_Lambda = 0
+    plt.legend(loc="best", fontsize=LEGEND_FONT_SIZE)
+    plt.ylabel(rf"Effective Magnitude, $m^{{\mathrm{{eff}}}}$", fontsize=LABEL_FONT_SIZE)
+    plt.xlabel("Redshift, $z$", fontsize=LABEL_FONT_SIZE)
+    plt.savefig("m_against_z_full.png", bbox_inches='tight', dpi=1000)
+    plt.show()
 
     
 
