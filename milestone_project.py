@@ -203,7 +203,7 @@ def main()-> None:
     plt.axvline(x=omega_Lambda_samples[np.argmin(reduced_chi_squared_samples)], color='r', linestyle='--', label=r"$\chi^2_\nu$ minimum", linewidth=2)
     plt.legend(loc="best", fontsize=LEGEND_FONT_SIZE)
     #plt.title("Reduced Chi-squared vs. Omega_Lambda")
-    plt.savefig("reduced_chi_squared_vs_omega_lambda.png", bbox_inches='tight', dpi=1000)
+    plt.savefig("reduced_chi_squared_vs_omega_lambda.pdf", bbox_inches='tight', dpi=1000)
     plt.show()
     
     result = f"{omega_Lambda:.2f}"
@@ -237,7 +237,7 @@ def main()-> None:
     plt.legend(loc="best", fontsize=LEGEND_FONT_SIZE)
     plt.ylabel(rf"Effective Magnitude, $m^{{\mathrm{{eff}}}}$", fontsize=LABEL_FONT_SIZE)
     plt.xlabel("Redshift, $z$", fontsize=LABEL_FONT_SIZE)
-    plt.savefig("m_against_z_full.png", bbox_inches='tight', dpi=1000)
+    plt.savefig("m_against_z_full.pdf", bbox_inches='tight', dpi=1000)
     plt.show()
 
     
