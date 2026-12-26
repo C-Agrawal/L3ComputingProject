@@ -4,7 +4,7 @@ from scipy import integrate, optimize
 import matplotlib.pyplot as plt
 import sys
 from collections.abc import Callable
-
+import constants as const
 # all units are in cgs unless otherwise stated
 # k=0 is hardcoded. Universe is flat. Might change later
 
