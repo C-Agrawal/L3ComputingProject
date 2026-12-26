@@ -74,3 +74,16 @@ def approximate_magnitude(redshifts: np.ndarray, luminosity: float) -> np.ndarra
     return magnitude_from_distance(
         redshifts, distances, luminosity
         )
+
+def cosmological_magnitude(redshifts: np.ndarray, omega_Lambda: float, luminosity: float) -> np.ndarray:
+    """Calculate the apparent magnitude for a given redshift, dark energy density parameter, and luminosity.
+    
+    :param redshifts: redshift.
+    :param omega_Lambda: The density parameter for dark energy.
+    :param luminosity: luminosity in erg/s/Å.
+    :returns: apparent magnitude.
+    """
+    distances = comoving_distance(redshifts, omega_Lambda)
+    return magnitude_from_distance(
+        redshifts, distances, luminosity
+        )
