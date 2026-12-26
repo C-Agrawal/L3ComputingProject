@@ -6,6 +6,7 @@ from data_loader import SupernovaData
 from cosmology import (approximate_magnitude, 
                        cosmological_magnitude
                        )
+
 @dataclass
 class FitResult:
     value: float
@@ -113,3 +114,25 @@ def fit_omega_lambda(data: SupernovaData, luminosity: float) -> FitResult:
                      reduced_chi2, 
                      "(dimensionless)"
                      )
+
+def scan_omega_lambda_chi2(data: SupernovaData, luminosity: float, n_samples=1001) -> np.ndarray:
+    """Scan the chi-squared values for a range of omega_Lambda values.
+    
+    :param data: SupernovaData object containing redshifts, magnitudes, and errors.
+    :param luminosity: fixed luminosity in erg/s/Å.
+    :param n_samples: number of samples to scan.
+    :returns: array of chi-squared values for each omega_Lambda sample.
+    """
+    omega_lambdas = np.linspace(0, 1, n_samples)
+    chi2_values = np.array([
+        chi_squared(
+            data.magnitudes,
+            cosmological_magnitude(
+                data.redshifts, luminosity, omega
+            ),
+            data.errors,
+        )
+        for omega in omega_lambdas
+    ])
+
+    return np.array(chi2_values)
