@@ -79,12 +79,12 @@ def add_cosmological_model(
     :returns: tuple containing the figure and axes objects.
     """    
     
-    cosmological_magnitudes = cosmological_magnitude(smooth_z, luminosity, omega_Lambda)
+    cosmological_magnitudes = cosmological_magnitude(smooth_z, omega_Lambda, luminosity)
     
     ax.plot(
         smooth_z, 
         cosmological_magnitudes, 
-        label=f'Cosmological Model (ΩΛ={omega_Lambda})', 
+        label=f'Cosmological Model (ΩΛ={omega_Lambda:.2f})', 
         color=colour
     )
     return fig, ax
@@ -121,3 +121,28 @@ def plot_combined(
     
     filename = figure_dir / file_name
     save_plot(fig, ax, filename)
+
+def plot_chi2(
+        omega_grid: np.ndarray, chi2_values: np.ndarray, interval: tuple[float, float], figure_dir: Path, file_name: str
+    ) -> None:
+    """Create and save a plot of chi-squared values vs omega_Lambda.
+    
+    :param omega_grid: Array of omega_Lambda values.
+    :param chi2_values: Corresponding chi-squared values.
+    :param interval: Tuple containing the lower and upper bounds of the confidence interval.
+    :param figure_dir: Directory to save the figure.
+    :param file_name: Name of the file to save the figure.
+    """
+    fig, ax = plt.subplots(figsize=FIGURE_SIZE)
+    ax.plot(omega_grid, chi2_values, color='purple')
+    ax.axvspan(
+        xmin = interval[0], xmax = interval[1], alpha=0.3, color='gray', label=r"$\Delta\chi^2 \leq 1$"
+    )
+    ax.axvline(
+        x=omega_grid[np.argmin(chi2_values)], color='r', linestyle='--', label=r"$\chi^2_\nu$ minimum", linewidth=2
+    )
+
+    ax.set_xlabel(r"Dark Energy Density Parameter, $\Omega_\Lambda$", fontsize=LABEL_FONT_SIZE)
+    ax.set_ylabel(r"Chi-Squared, $\chi^2$", fontsize=LABEL_FONT_SIZE)
+    ax.legend(fontsize=LEGEND_FONT_SIZE, loc='best')
+    save_plot(fig, ax, figure_dir / file_name)

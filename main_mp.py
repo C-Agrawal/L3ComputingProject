@@ -11,7 +11,8 @@ from fitting import (
 )
 from plotting import (
     plot_approximation,
-    plot_combined
+    plot_combined,
+    plot_chi2
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -45,8 +46,16 @@ def main():
     print(f"Confidence interval: {interval[0]:.4f} to {interval[1]:.4f}")
 
     # Plots
-    plot_approximation(small_z_data, fitted_luminosity.value, FIGURE_DIR, "small_z_approximation.png")  # small z approx.
-    plot_combined(data, fitted_luminosity.value, fitted_omega_lambda.value, FIGURE_DIR, "combined_plot.png")  # model comparison
+    plot_approximation(
+        small_z_data, fitted_luminosity.value, FIGURE_DIR, "small_z_approximation.png"
+    )  # small z approx.
+    plot_combined(
+        data, fitted_luminosity.value, fitted_omega_lambda.value, FIGURE_DIR, "combined_plot.png"
+    )  # model comparison
+    plot_chi2(
+        omega_grid, chi2_values, interval, FIGURE_DIR, "chi_squared_plot.png"
+    )  # chi-squared plot
+
     plt.show()
 
 if __name__ == "__main__":

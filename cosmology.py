@@ -18,7 +18,12 @@ def distance_intergrand(scale_factors: np.ndarray, omega_Lambda: float) -> np.nd
     """
     omega_m = 1 - omega_Lambda
     operand = omega_m * scale_factors + omega_Lambda * scale_factors ** 4 + (1 - omega_m - omega_Lambda) * scale_factors ** 2
-    return 1 / (np.sqrt(operand))
+    try:
+        with np.errstate(divide='raise', invalid='raise'):
+            values = 1 / (np.sqrt(operand))
+    except FloatingPointError:
+        raise ValueError("Invalid values encountered in distance integrand calculation.")
+    return values
 
 def approximate_comoving_distance(redshifts: np.ndarray) -> np.ndarray:
     """Calculate the approximate comoving distance for small redshifts (z < 0.1).
