@@ -43,16 +43,18 @@ def comoving_distance(redshifts: np.ndarray, omega_Lambda: float) -> np.ndarray:
     
     coeff = SPEED_OF_LIGHT / H0_SI
     scale_factors = 1 / (1 + redshifts)
-    sample_points = np.linspace(scale_factors, 
-                                1, 
-                                INTEGRATION_STEPS, 
-                                axis=-1
-                                )
+    sample_points = np.linspace(
+        scale_factors, 
+        1, 
+        INTEGRATION_STEPS, 
+        axis=-1
+    )
     integrand_values = distance_intergrand(sample_points, omega_Lambda)
-    integrals = simpson(integrand_values, 
-                        sample_points, 
-                        axis=-1
-                        )
+    integrals = simpson(
+        integrand_values, 
+        sample_points, 
+        axis=-1
+    )
     return coeff * integrals
 
 def magnitude_from_distance(redshifts: np.ndarray, distances: np.ndarray, luminosity: float) -> np.ndarray:

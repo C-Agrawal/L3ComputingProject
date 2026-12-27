@@ -149,7 +149,7 @@ def scan_omega_lambda_chi2(data: SupernovaData, luminosity: float, n_samples=501
 
     return omega_lambdas, np.array(chi2_values)
 
-def confidence_interval(omega_lambdas: np.ndarray, chi2_values: np.ndarray, confidence_level=0.68) -> tuple[float, float]:
+def confidence_interval(omega_lambdas: np.ndarray, chi2_values: np.ndarray) -> tuple[float, float]:
     """Calculate the confidence interval for omega_Lambda based on chi-squared values.
     
     :param omega_lambdas: array of omega_Lambda values.

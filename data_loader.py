@@ -27,11 +27,12 @@ def load_data(file_path: str) -> SupernovaData:
     :returns: SupernovaData object containing redshifts, magnitudes, and errors.
     """
     try:
-        z, m, e = np.loadtxt(file_path,
-                              unpack=True,
-                              usecols=(1, 2, 3),
-                              ndmin=2
-                              )
+        z, m, e = np.loadtxt(
+            file_path,
+            unpack=True,
+            usecols=(1, 2, 3),
+            ndmin=2
+        )
     except FileNotFoundError:
         sys.exit(f"Error: file \"{file_path}\" not found")
     
