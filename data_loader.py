@@ -1,3 +1,4 @@
+# data loading routine and data structure for supernova data
 from dataclasses import dataclass
 import  numpy as np
 import sys

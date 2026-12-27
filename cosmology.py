@@ -1,4 +1,4 @@
-# implements cosmological models and calculations
+# cosmological models and calculations
 import numpy as np
 from scipy.integrate import simpson
 from constants import (
@@ -7,6 +7,7 @@ from constants import (
     F_LAMBDA_0,
     INTEGRATION_STEPS
 )
+
 
 def distance_intergrand(scale_factors: np.ndarray, omega_Lambda: float) -> np.ndarray:
     """Calculate integrand for the comoving distance integral. see (8.13), (8.14)
@@ -57,10 +58,17 @@ def magnitude_from_distance(redshifts: np.ndarray, distances: np.ndarray, lumino
     :param luminosity: luminosity in erg/s/Å.
     :returns: apparent magnitude.
     """
+    try:
+        with np.errstate(divide='raise', invalid='raise'):
+            fluxes = luminosity / (
+                4 * np.pi * distances ** 2 * (1+redshifts)**2
+            )
+    except FloatingPointError:
+        raise ValueError("Encountered invalid values in magnitude calculation. Check distances and luminosity.")
     fluxes = luminosity / (
-        4 * np.pi * distances ** 2 * (1 + redshifts)
-        )
-    
+        4 * np.pi * distances ** 2 * (1+redshifts)**2
+    )
+
     return -2.5 * np.log10(fluxes / F_LAMBDA_0)
 
 def approximate_magnitude(redshifts: np.ndarray, luminosity: float) -> np.ndarray:

@@ -1,4 +1,4 @@
-# Constants used in the calculations. cgs unless otherwise specified.
+# constants used in the calculations. cgs unless otherwise specified.
 # physical constants
 SPEED_OF_LIGHT = 2.99792458e10  # cm/s
 KM_PER_MPC = 3.085677581e19  # km/Mpc
