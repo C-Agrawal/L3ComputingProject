@@ -22,7 +22,7 @@ def create_magnitude_plot(data: SupernovaData)-> tuple[plt.Figure, plt.Axes, np.
     ax.errorbar(
         data.redshifts, 
         data.magnitudes, 
-        yerr=data.errors, 
+        yerr=data.m_errors, 
         fmt='x',        
         color='black', 
         capsize=2, 

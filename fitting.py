@@ -68,7 +68,7 @@ def fit_peak_luminosity(data: SupernovaData) -> FitResult:
         model, 
         data.redshifts, 
         data.magnitudes, 
-        sigma=data.errors, 
+        sigma=data.m_errors, 
         bounds=bounds, 
         p0=initial_guess
     )
@@ -77,7 +77,7 @@ def fit_peak_luminosity(data: SupernovaData) -> FitResult:
 
     # Calculate chi-squared and reduced chi-squared
     expected_magnitudes = model(data.redshifts, fitted_luminosity)
-    chi2 = chi_squared(data.magnitudes, expected_magnitudes, data.errors)
+    chi2 = chi_squared(data.magnitudes, expected_magnitudes, data.m_errors)
     reduced_chi2 = reduced_chi_squared(chi2, len(data), 1)
 
     return FitResult(
@@ -106,7 +106,7 @@ def fit_omega_lambda(data: SupernovaData, luminosity: float) -> FitResult:
         model, 
         data.redshifts, 
         data.magnitudes, 
-        sigma=data.errors, 
+        sigma=data.m_errors, 
         bounds=bounds, 
         p0=initial_guess
     )
@@ -115,7 +115,7 @@ def fit_omega_lambda(data: SupernovaData, luminosity: float) -> FitResult:
 
     # Calculate chi-squared and reduced chi-squared
     expected_magnitudes = model(data.redshifts, fitted_omega_lambda)
-    chi2 = chi_squared(data.magnitudes, expected_magnitudes, data.errors)
+    chi2 = chi_squared(data.magnitudes, expected_magnitudes, data.m_errors)
     reduced_chi2 = reduced_chi_squared(chi2, len(data), 1)
 
     return FitResult(
@@ -126,7 +126,7 @@ def fit_omega_lambda(data: SupernovaData, luminosity: float) -> FitResult:
         "(dimensionless)"
     )
 
-def scan_omega_lambda_chi2(data: SupernovaData, luminosity: float, n_samples=501) -> tuple[np.ndarray, np.ndarray]:
+def scan_omega_lambda_chi2(data: SupernovaData, luminosity: float, n_samples=101) -> tuple[np.ndarray, np.ndarray]:
     """Scan the chi-squared values for a range of omega_Lambda values.
     
     :param data: SupernovaData object containing redshifts, magnitudes, and errors.
@@ -142,7 +142,7 @@ def scan_omega_lambda_chi2(data: SupernovaData, luminosity: float, n_samples=501
             cosmological_magnitude(
                 data.redshifts, omega, luminosity
             ),
-            data.errors,
+            data.m_errors,
         )
         for omega in omega_lambdas
     ])
