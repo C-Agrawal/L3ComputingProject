@@ -56,11 +56,11 @@ def load_data(file_path: str, is_pantheon: bool) -> SupernovaData:
             z_e = data['zHDERR']
         else:
             z, m, m_e = np.loadtxt(
-                        file_path,
-                        unpack=True,
-                        usecols=(1, 2, 3),
-                        ndmin=2
-                    )
+                file_path,
+                unpack=True,
+                usecols=(1, 2, 3),
+                ndmin=2
+            )
     except FileNotFoundError:
         sys.exit(f"Error: file \"{file_path}\" not found")
     

@@ -15,7 +15,7 @@ from plotting import (
     plot_chi2
 )
 
-IS_PANTHEON = False  # Set to True if using Pantheon dataset
+IS_PANTHEON = True  # Set to True if using Pantheon dataset
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / ("sn_data.txt" if not IS_PANTHEON else "Pantheon+SH0ES.dat")
 FIGURE_DIR = BASE_DIR / ("figures" if not IS_PANTHEON else "figures_pantheon")
