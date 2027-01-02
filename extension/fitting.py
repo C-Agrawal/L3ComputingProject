@@ -9,6 +9,7 @@ from constants import(
     H0_PRIOR,
     LUMINOSITY_PRIOR
 )
+from data_loader import SupernovaData
 
 def log_likelihood(
         redshifts: np.ndarray, magnitudes: np.ndarray, m_errs: np.ndarray, params: CosmologyParameters
@@ -40,7 +41,9 @@ def log_prior(params: CosmologyParameters) -> float:
 
     return log_prior_H0 + log_prior_luminosity
 
-def log_posterior(params: CosmologyParameters, redshifts: np.ndarray, magnitudes: np.ndarray, m_errs: np.ndarray) -> float:
+def log_posterior(
+        params: CosmologyParameters, redshifts: np.ndarray, magnitudes: np.ndarray, m_errs: np.ndarray
+    ) -> float:
     """Calculate the log-posterior for the given parameters.
     
     :param params: CosmologyParameters object containing H0_SI and luminosity.
@@ -49,7 +52,6 @@ def log_posterior(params: CosmologyParameters, redshifts: np.ndarray, magnitudes
     :param m_errs: array of magnitude errors.
     :returns: log-posterior value.
     """
-
     lp = log_prior(params)
     if not np.isfinite(lp):
         return -np.inf
@@ -58,3 +60,32 @@ def log_posterior(params: CosmologyParameters, redshifts: np.ndarray, magnitudes
     if not np.isfinite(ll):
         return -np.inf
     return lp + ll
+
+def run_mcmc(
+        data: SupernovaData, nwalkers: int = 32, nsteps: int = 5000
+    ) -> emcee.EnsembleSampler:
+    """Run MCMC to sample the posterior distribution of the parameters.
+    
+    :param data: SupernovaData object containing the observed data.
+    :param nwalkers: number of walkers for MCMC.
+    :param nsteps: number of steps for MCMC.
+    :returns: sampler object containing the MCMC samples.
+    """
+    ndim = 2  # Number of parameters (H0_SI and luminosity)
+    
+    # Initialize walkers around the prior means with small random perturbations
+    initial = np.array([
+        [np.random.normal(H0_PRIOR.mean, H0_PRIOR.std_dev), 
+         np.random.normal(LUMINOSITY_PRIOR.mean, LUMINOSITY_PRIOR.std_dev)]
+        for _ in range(nwalkers)
+    ])
+    
+    def log_prob(theta):
+        params = CosmologyParameters(H0_SI=theta[0], luminosity=theta[1])
+        return log_posterior(params, data.redshifts, data.magnitudes, data.m_errors)
+
+    sampler = emcee.EnsembleSampler(nwalkers, ndim, log_prob)
+    sampler.run_mcmc(initial, nsteps, progress=True)
+    
+    return sampler
+
