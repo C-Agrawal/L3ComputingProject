@@ -7,7 +7,8 @@ from cosmology import (
 )
 from constants import(
     H0_PRIOR,
-    LUMINOSITY_PRIOR
+    LUMINOSITY_PRIOR,
+    KM_PER_MPC
 )
 from data_loader import SupernovaData
 
@@ -36,6 +37,8 @@ def log_prior(params: CosmologyParameters) -> float:
     :param params: CosmologyParameters object containing H0_SI and luminosity.
     :returns: log-prior value.
     """
+    if (params.H0_SI < 0 or params.luminosity < 0):
+        return -np.inf  # Log-prior is -inf for non-physical values
     log_prior_H0 = -0.5 * ((params.H0_SI - H0_PRIOR.mean) / H0_PRIOR.std_dev) ** 2
     log_prior_luminosity = -0.5 * ((params.luminosity - LUMINOSITY_PRIOR.mean) / LUMINOSITY_PRIOR.std_dev) ** 2
 
@@ -74,11 +77,18 @@ def run_mcmc(
     ndim = 2  # Number of parameters (H0_SI and luminosity)
     
     # Initialize walkers around the prior means with small random perturbations
-    initial = np.array([
-        [np.random.normal(H0_PRIOR.mean, H0_PRIOR.std_dev), 
-         np.random.normal(LUMINOSITY_PRIOR.mean, LUMINOSITY_PRIOR.std_dev)]
-        for _ in range(nwalkers)
-    ])
+    initial = []
+
+    while len(initial) < nwalkers:
+
+        theta = CosmologyParameters(
+            H0_SI=np.random.normal(H0_PRIOR.mean, H0_PRIOR.std_dev),
+            luminosity=np.random.normal(LUMINOSITY_PRIOR.mean, LUMINOSITY_PRIOR.std_dev)
+        )
+        if np.isfinite(log_prior(theta)):
+            initial.append(theta.return_tuple())
+
+    initial = np.array(initial)
     
     def log_prob(theta):
         params = CosmologyParameters(H0_SI=theta[0], luminosity=theta[1])

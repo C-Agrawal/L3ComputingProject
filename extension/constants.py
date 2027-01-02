@@ -19,5 +19,5 @@ class GaussianPrior:
     mean: float  # Mean of the Gaussian prior
     std_dev: float  # Standard deviation of the Gaussian prior
 
-H0_PRIOR = GaussianPrior(mean=70.0, std_dev=5.0)  # Hubble parameter prior in km/s/Mpc
-LUMINOSITY_PRIOR = GaussianPrior(mean=1e42, std_dev=1e41)  # Luminosity prior in erg/s/Å
+H0_PRIOR = GaussianPrior(mean=70.0 / KM_PER_MPC, std_dev=5.0 / KM_PER_MPC)  # Hubble parameter prior in km/s/Mpc
+LUMINOSITY_PRIOR = GaussianPrior(mean=3.827e39, std_dev=2e37)  # Luminosity prior in erg/s/Å

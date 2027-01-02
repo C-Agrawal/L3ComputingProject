@@ -16,6 +16,9 @@ class CosmologyParameters:
     luminosity: float  # Luminosity in erg/s/Å
     omega_Lambda=0  # Density parameter for dark energy
     omega_m=0  # Density parameter for matter
+    def return_tuple(self):
+        """Return the parameters as a tuple (only H0_SI and luminosity)."""
+        return (self.H0_SI, self.luminosity)
 
 def approximate_comoving_distance(redshifts: np.ndarray, H0_SI: float) -> np.ndarray:
     """Calculate the approximate comoving distance for small redshifts (z < 0.1).
@@ -39,13 +42,12 @@ def magnitude_from_distance(redshifts: np.ndarray, distances: np.ndarray, lumino
             fluxes = luminosity / (
                 4 * np.pi * distances ** 2 * (1+redshifts)**2
             )
+            fluxes = luminosity / (
+                    4 * np.pi * distances ** 2 * (1+redshifts)**2
+            )
+            return -2.5 * np.log10(fluxes / F_LAMBDA_0)
     except FloatingPointError:
         raise ValueError("Encountered invalid values in magnitude calculation. Check distances and luminosity.")
-    fluxes = luminosity / (
-        4 * np.pi * distances ** 2 * (1+redshifts)**2
-    )
-
-    return -2.5 * np.log10(fluxes / F_LAMBDA_0)
 
 def approximate_magnitude(redshifts: np.ndarray, params: CosmologyParameters) -> np.ndarray:
     """Calculate the approximate apparent magnitude for small redshifts (z < 0.1).
