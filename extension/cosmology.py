@@ -1,4 +1,6 @@
 # Cosmology Functions
+from dataclasses import dataclass
+
 import numpy as np
 from scipy.integrate import simpson
 from constants import (
@@ -6,6 +8,14 @@ from constants import (
     F_LAMBDA_0,
     INTEGRATION_STEPS
 )
+
+@dataclass
+class CosmologyParameters:
+    """Class to hold cosmological parameters."""
+    H0_SI: float  # Hubble parameter in SI units
+    luminosity: float  # Luminosity in erg/s/Å
+    omega_Lambda=0  # Density parameter for dark energy
+    omega_m=0  # Density parameter for matter
 
 def approximate_comoving_distance(redshifts: np.ndarray, H0_SI: float) -> np.ndarray:
     """Calculate the approximate comoving distance for small redshifts (z < 0.1).
@@ -37,15 +47,14 @@ def magnitude_from_distance(redshifts: np.ndarray, distances: np.ndarray, lumino
 
     return -2.5 * np.log10(fluxes / F_LAMBDA_0)
 
-def approximate_magnitude(redshifts: np.ndarray, luminosity: float, H0_SI: float) -> np.ndarray:
+def approximate_magnitude(redshifts: np.ndarray, params: CosmologyParameters) -> np.ndarray:
     """Calculate the approximate apparent magnitude for small redshifts (z < 0.1).
     
     :param redshifts: redshift.
-    :param luminosity: luminosity in erg/s/Å.
-    :param H0_SI: Hubble parameter in SI units.
+    :param params: cosmological parameters.
     :returns: approximate apparent magnitude.
     """
-    distances = approximate_comoving_distance(redshifts, H0_SI)
+    distances = approximate_comoving_distance(redshifts, params.H0_SI)
     return magnitude_from_distance(
-        redshifts, distances, luminosity
+        redshifts, distances, params.luminosity
     )
